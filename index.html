@@ -376,6 +376,17 @@
     body.pola .cam-pad{ flex-direction:row; width:100%; gap:14px; }
     body.pola .cam-pad small{ display:none; }
   }
+
+  /* ===== layar simpan: tekan lama gambar untuk simpan ke galeri ===== */
+  .save-ov{ position:fixed; inset:0; z-index:9999; background:rgba(8,6,5,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; }
+  .save-ov.show{ display:flex; }
+  .save-ov img{ max-width:100%; max-height:68vh; object-fit:contain; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6);
+    -webkit-touch-callout:default !important; -webkit-user-select:auto !important; user-select:auto !important; pointer-events:auto !important; }
+  .save-ov .save-tip{ color:#f3ead8; font:600 14px/1.4 system-ui, sans-serif; text-align:center; max-width:340px; }
+  .save-ov .save-tip small{ display:block; opacity:.7; font-weight:400; margin-top:4px; }
+  .save-ov .save-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .save-ov button{ font:bold 13px system-ui, sans-serif; padding:10px 16px; border-radius:999px; border:1px solid #f3ead8; background:transparent; color:#f3ead8; cursor:pointer; }
+  .save-ov button.primary{ background:#f3ead8; color:#161311; }
 </style>
 </head>
 <body>
@@ -504,6 +515,15 @@
     </div>
   </div>
 
+<div class="save-ov" id="saveOv" role="dialog" aria-label="Simpan foto">
+  <div class="save-tip">📲 Tekan lama foto di bawah, lalu pilih <b>"Simpan ke Foto"</b> / <b>"Simpan gambar"</b><small>Di laptop: klik kanan → Simpan gambar, atau pakai tombol Unduh.</small></div>
+  <img id="saveImg" alt="Hasil foto — tekan lama untuk simpan">
+  <div class="save-row">
+    <button class="primary" id="saveShare" hidden>Bagikan / Simpan</button>
+    <button id="saveDl">Unduh</button>
+    <button id="saveClose">Tutup</button>
+  </div>
+</div>
 <script>
 (function(){
   const video = document.getElementById('video');
@@ -1298,10 +1318,7 @@
     c.fillStyle = '#fdfcf8';
     c.fillRect(0,0,cv.width,cv.height);
     c.drawImage(im, (z.w-z.pw)/2*k, z.top*k, z.pw*k, z.ph*k);
-    const a = document.createElement('a');
-    a.download = randomName('polaroid');
-    a.href = cv.toDataURL('image/jpeg', 0.95);
-    a.click();
+    showSave(cv.toDataURL('image/jpeg', 0.95), randomName('polaroid'));
   }
 
   tabBtns.forEach(btn=>{
@@ -1352,10 +1369,7 @@
         await new Promise(res=>{ im.onload = res; im.src = shots[i]; });
         c2.drawImage(im, edge, edge + i*(cellH+g), cellW, cellH);
       }
-      const a = document.createElement('a');
-      a.download = randomName(filterMode);
-      a.href = cv.toDataURL('image/jpeg', 0.95);
-      a.click();
+      showSave(cv.toDataURL('image/jpeg', 0.95), randomName(filterMode));
       return;
     }
     if(filterMode === 'film'){
@@ -1370,10 +1384,7 @@
         await new Promise(res=>{ im.onload = res; im.src = shots[i]; });
         cx2.drawImage(im, g + (i%2)*(cellW+g), g + Math.floor(i/2)*(cellH+g), cellW, cellH);
       }
-      const a = document.createElement('a');
-      a.download = randomName('film');
-      a.href = cv.toDataURL('image/jpeg', 0.95);
-      a.click();
+      showSave(cv.toDataURL('image/jpeg', 0.95), randomName('film'));
       return;
     }
     const padding = 28;
@@ -1407,11 +1418,38 @@
     ctx.fillText('photobooth · jayapura', stripW/2, stripH - footerH/2 + 8);
     ctx.globalAlpha = 1;
 
-    const link = document.createElement('a');
-    link.download = randomName('strip');
-    link.href = canvas.toDataURL('image/jpeg', 0.95);
-    link.click();
+    showSave(canvas.toDataURL('image/jpeg', 0.95), randomName('strip'));
   }
+
+
+  // ===== layar simpan (tekan lama → simpan ke galeri) =====
+  const saveOv = document.getElementById('saveOv');
+  const saveImg = document.getElementById('saveImg');
+  const saveShare = document.getElementById('saveShare');
+  let saveData = null, saveName = 'photobooth.jpg';
+  function dataToFile(url, name){
+    const [h, b64] = url.split(',');
+    const bin = atob(b64), arr = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, { type: h.match(/:(.*?);/)[1] });
+  }
+  function showSave(url, name){
+    saveData = url; saveName = name || saveName;
+    saveImg.src = url;
+    let canShare = false;
+    try{ canShare = !!(navigator.canShare && navigator.canShare({ files:[dataToFile(url, saveName)] })); }catch(e){}
+    saveShare.hidden = !canShare;
+    saveOv.classList.add('show');
+  }
+  document.getElementById('saveDl').addEventListener('click', ()=>{
+    const a = document.createElement('a');
+    a.download = saveName; a.href = saveData; a.click();
+  });
+  saveShare.addEventListener('click', async ()=>{
+    try{ await navigator.share({ files:[dataToFile(saveData, saveName)], title:'Photobooth' }); }catch(e){}
+  });
+  document.getElementById('saveClose').addEventListener('click', ()=> saveOv.classList.remove('show'));
+  saveOv.addEventListener('click', e=>{ if(e.target === saveOv) saveOv.classList.remove('show'); });
 
   flipBtn.addEventListener('click', flipCamera);
   startBtn.addEventListener('click', ()=> appMode === 'polaroid' ? takePolaroid() : timerSelect.value === '0' ? takeNext() : startSequence());
