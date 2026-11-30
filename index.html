@@ -318,6 +318,30 @@
   /* Filter retro: grid 2x2 di atas hitam */
   .viewfinder.retro-mode{ aspect-ratio:3/4; max-width:340px; margin:0 auto; }
 
+  .filter-select{ width:100%; font:inherit; font-size:13px; color:var(--cream); background:#fff; border:1px solid #cfc7b8; border-radius:20px; padding:9px 14px; cursor:pointer; }
+  .filter-select:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:24px; }
+  .tabs button{ font:inherit; font-size:12px; letter-spacing:2px; padding:9px 20px; border-radius:22px; border:1px solid #cfc7b8; background:transparent; color:var(--cream-dim); cursor:pointer; }
+  .tabs button.active{ background:var(--cream); border-color:var(--cream); color:#fff; }
+  .tabs button:disabled{ cursor:not-allowed; opacity:.5; }
+  .viewfinder.polaroid-mode{ aspect-ratio:1/1 !important; max-width:400px !important; margin:0 auto; }
+  .pola-wrap{ display:none; flex-direction:column; align-items:center; width:280px; }
+  .polaroid{ width:270px; background:#fdfcf8; padding:14px 14px 12px; box-shadow:0 12px 28px rgba(0,0,0,.2), 0 0 0 1px #e4dccb; transform:rotate(1.5deg); }
+  .polaroid .photo{ width:100%; aspect-ratio:1/1; background:#1b1917; }
+  .polaroid .photo img{ display:none; width:100%; height:100%; object-fit:cover; }
+  .polaroid input{ width:100%; border:none; background:transparent; text-align:center; font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive; font-size:16px; color:#222; padding:16px 0 10px; }
+  body.pola .strip-wrap{ display:none; }
+  body.pola .pola-wrap{ display:flex; }
+  body.pola .shot-counter{ display:none; }
+
+  .digi{ display:none; width:100%; gap:8px; }
+  .digi select{ flex:1; }
+  .digi button{ font:inherit; font-size:11px; border:1px solid #cfc7b8; border-radius:20px; padding:0 14px; background:transparent; color:var(--cream-dim); cursor:pointer; }
+  .digi button.on{ background:var(--cream); border-color:var(--cream); color:#fff; }
+  body.pola .digi{ display:flex; }
+  body.pola #filterSelect, body.pola #fxBar{ display:none !important; }
+
   @media (max-width: 720px){
     .stage{ flex-direction:column; align-items:center; }
   }
@@ -330,7 +354,12 @@
     <h1>Photobooth</h1>
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
   </div>
-  <div class="sub">4 JEPRETAN &middot; PILIH GAYA FOTO &middot; UNDUH STRIP-NYA</div>
+  <div class="sub">PILIH MODE &middot; PILIH GAYA FOTO &middot; UNDUH HASILNYA</div>
+
+  <div class="tabs" id="tabs">
+    <button class="active" data-app="booth">PHOTOBOOTH</button>
+    <button data-app="polaroid">POLAROID</button>
+  </div>
 
   <div class="stage">
     <div class="booth">
@@ -344,19 +373,38 @@
       </div>
 
       <div class="controls">
-        <div class="toggle" id="filterToggle">
-          <button data-filter="london" class="active">LONDON</button>
-          <button data-filter="v40">40-AN</button>
-          <button data-filter="v60">60-AN</button>
-          <button data-filter="tint">LUKIS WARNA</button>
-          <button data-filter="color">WARNA</button>
-          <button data-filter="bw">HITAM PUTIH</button>
-          <button data-filter="koran">KORAN</button>
-          <button data-filter="sepia">VINTAGE</button>
-          <button data-filter="film">FILM 2x2</button>
+        <select class="filter-select" id="filterSelect" aria-label="Pilih filter">
+          <option value="london" selected>London</option>
+          <option value="vsepia">Vintage Sepia</option>
+          <option value="analog">Analog B&amp;W</option>
+          <option value="hollywood">Old Hollywood</option>
+          <option value="retrobooth">Retro Photobooth</option>
+          <option value="noir">Film Noir Portrait</option>
+          <option value="color">Warna Asli</option>
+          <option value="koran">Koran</option>
+        </select>
+        <div class="digi">
+          <select class="filter-select" id="digiSelect" aria-label="Pilih filter digicam">
+            <option value="ccd">CCD Flash</option>
+            <option value="warm">Warm 2000s</option>
+            <option value="cool">Cool Blue Y2K</option>
+            <option value="vivid">Vivid Pop</option>
+            <option value="dreamy">Soft Dreamy</option>
+            <option value="night">Night Flash</option>
+            <option value="phone">HP Jadul 2010</option>
+            <option value="disposable">Disposable Cam</option>
+            <option value="flash90">Flash 90-an</option>
+            <option value="leakcam">Light Leak</option>
+            <option value="gold">Golden Film</option>
+            <option value="lomo">Lomo</option>
+            <option value="pink80">Pink 80-an</option>
+            <option value="matcha">Matcha</option>
+          </select>
+          <button type="button" class="on" id="dateBtn">TANGGAL</button>
         </div>
         <button class="btn" id="startBtn">MULAI &middot; 4 FOTO</button>
         <button class="btn ghost" id="resetBtn">ULANG</button>
+        <button class="btn ghost" id="flipBtn" type="button">&#8635; BALIK KAMERA</button>
       </div>
       <div class="fx" id="fxBar">
         <span>EFEK:</span>
@@ -366,6 +414,17 @@
         <button data-fx="leak">LIGHT LEAK</button>
       </div>
       <div class="hint" id="hint">Izinkan akses kamera untuk mulai. Setiap foto diambil otomatis dengan hitungan mundur 3 detik.</div>
+    </div>
+
+    <div class="pola-wrap">
+      <div class="strip-label">HASIL POLAROID</div>
+      <div class="polaroid">
+        <div class="photo"><img id="polaImg" alt="Foto polaroid"></div>
+        <input id="polaCaption" maxlength="26" placeholder="tulis caption..." aria-label="Caption polaroid">
+      </div>
+      <div class="strip-actions">
+        <button class="btn" id="polaDownload" disabled>UNDUH POLAROID</button>
+      </div>
     </div>
 
     <div class="strip-wrap">
@@ -393,26 +452,27 @@
   const flashEl = document.getElementById('flash');
   const shotCounter = document.getElementById('shotCounter');
   const hint = document.getElementById('hint');
-  const toggleBtns = document.querySelectorAll('#filterToggle button');
+  const filterSelect = document.getElementById('filterSelect');
   const frames = document.querySelectorAll('.strip .frame');
 
   let filterMode = 'london';
-  const RETRO = ['v40','v60','tint'];
+  const RETRO = ['vsepia','analog','hollywood','retrobooth','noir','v40','v60','tint'];
   let shots = []; // dataURLs
   let busy = false;
+  let appMode = 'booth';       // 'booth' atau 'polaroid'
+  let boothFilter = 'london';  // filter strip diingat saat pindah tab
+  let restoring = false;
 
   const viewfinder = document.getElementById('viewfinder');
   const stripEl = document.getElementById('strip');
 
-  toggleBtns.forEach(btn=>{
-    btn.addEventListener('click', ()=>{
+  filterSelect.addEventListener('change', ()=>{
+      const mode = filterSelect.value;
       if(busy) return;
       // bentuk bingkai beda antar layout, jadi foto lama dikosongkan
       const layout = m => RETRO.includes(m) ? 'retro' : (m === 'london' || m === 'film') ? m : 'strip';
-      if(layout(filterMode) !== layout(btn.dataset.filter)) resetAll();
-      toggleBtns.forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      filterMode = btn.dataset.filter;
+      if(appMode === 'booth' && !restoring && layout(filterMode) !== layout(mode)) clearStrip();
+      filterMode = mode;
       video.classList.remove('bw','koran','sepia','film','london');
       const isRetro = RETRO.includes(filterMode);
       viewfinder.classList.toggle('retro-mode', isRetro);
@@ -425,22 +485,22 @@
       document.getElementById('fxBar').style.display = isLondon ? 'flex' : 'none';
       document.getElementById('stripFoot').textContent = isLondon ? 'PHOTOBOOTH · LONDON' : 'photobooth · jayapura';
       viewfinder.classList.remove('koran-mode','sepia-mode','film-mode');
-      stripEl.classList.toggle('grid', btn.dataset.filter === 'film');
+      stripEl.classList.toggle('grid', mode === 'film');
       if(['sepia','film','london',...RETRO].includes(filterMode)){ if(!pvRaf) pvLoop(); } else { pv.style.display = 'none'; }
-      stripEl.parentElement.classList.toggle('film', btn.dataset.filter === 'film');
+      stripEl.parentElement.classList.toggle('film', mode === 'film');
       if(filterMode === 'bw'){ video.classList.add('bw'); }
       if(filterMode === 'koran'){ video.classList.add('koran'); viewfinder.classList.add('koran-mode'); }
       if(filterMode === 'sepia'){ video.classList.add('sepia'); viewfinder.classList.add('sepia-mode'); }
       if(filterMode === 'film'){ video.classList.add('film'); viewfinder.classList.add('film-mode'); }
-    });
   });
+  filterSelect.value = filterMode;   // browser bisa mengingat pilihan lama saat muat ulang
 
   // Preview live pakai pemrosesan yang sama dengan hasil foto
   const pv = document.getElementById('pv');
   const pvOff = document.createElement('canvas');
   let pvRaf = null;
   function pvLoop(){
-    if(!['sepia','film','london',...RETRO].includes(filterMode)){ pv.style.display = 'none'; pvRaf = null; return; }
+    if(appMode !== 'polaroid' && !['sepia','film','london',...RETRO].includes(filterMode)){ pv.style.display = 'none'; pvRaf = null; return; }
     const w = video.videoWidth, h = video.videoHeight;
     if(video.readyState >= 2 && w){
       const isFilm = filterMode === 'film';
@@ -449,14 +509,18 @@
       const cw = isFilm ? Math.round(ch*0.8) : Math.round(w*sc);
       const isRetro = RETRO.includes(filterMode);
       const pw = (isRetro || isLondon) ? Math.round(ch*0.75) : cw;
-      if(pvOff.width !== pw || pvOff.height !== ch){ pvOff.width = pw; pvOff.height = ch; }
+      const square = appMode === 'polaroid';
+      const outW = square ? ch : pw;
+      if(pvOff.width !== outW || pvOff.height !== ch){ pvOff.width = outW; pvOff.height = ch; }
       const c = pvOff.getContext('2d', {willReadFrequently:true});
       c.setTransform(1,0,0,1,0,0);
-      c.translate(pvOff.width,0); c.scale(-1,1);
-      if(isRetro || isLondon){ drawPortrait(c, w, h, pvOff.width, ch); }
+      if(facing === 'user'){ c.translate(pvOff.width,0); c.scale(-1,1); }
+      if(square){ drawSquare(c, w, h, ch); }
+      else if(isRetro || isLondon){ drawPortrait(c, w, h, pvOff.width, ch); }
       else if(isFilm){ const sw = Math.round(h*0.8); c.drawImage(video, (w-sw)/2, 0, sw, h, 0, 0, cw, ch); }
       else { c.drawImage(video, 0, 0, cw, ch); }
-      if(isRetro){ applyRetro(pvOff, filterMode); } else if(isLondon){ applyLondon(pvOff); } else if(isFilm){ applyFilm(pvOff, {seed:7, leak:false}); } else { applyVintage(pvOff, {}); }
+      if(square){ applyDigi(pvOff, filterMode); }
+      else if(isRetro){ applyRetro(pvOff, filterMode); } else if(isLondon){ applyLondon(pvOff); } else if(isFilm){ applyFilm(pvOff, {seed:7, leak:false}); } else { applyVintage(pvOff, {}); }
       if(pv.width !== pvOff.width || pv.height !== ch){ pv.width = pvOff.width; pv.height = ch; }
       pv.getContext('2d').drawImage(pvOff, 0, 0);
       pv.style.display = 'block';
@@ -464,9 +528,43 @@
     pvRaf = requestAnimationFrame(pvLoop);
   }
 
+  let facing = 'user';          // 'user' = depan, 'environment' = belakang
+  const flipBtn = document.getElementById('flipBtn');
+
+  function openStream(mode){
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio:false });
+  }
+
+  async function flipCamera(){
+    if(busy) return;
+    const next = facing === 'user' ? 'environment' : 'user';
+    flipBtn.disabled = true;
+    startBtn.disabled = true;
+    // banyak HP hanya bisa membuka satu kamera, jadi yang lama dimatikan dulu
+    if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+    try{
+      video.srcObject = await openStream(next);
+      facing = next;
+      hint.textContent = facing === 'user' ? 'Kamera depan aktif.' : 'Kamera belakang aktif.';
+    }catch(err){
+      hint.textContent = 'Tidak bisa pindah kamera.';
+      try{ video.srcObject = await openStream(facing); }
+      catch(e){ hint.textContent = 'Kamera terputus. Muat ulang halaman.'; return; }
+    }
+    // laptop dengan satu kamera akan memberi kamera yang sama
+    const setting = video.srcObject.getVideoTracks()[0].getSettings().facingMode;
+    if(setting !== 'environment' && facing === 'environment'){
+      facing = 'user';
+      hint.textContent = 'Kamera belakang tidak ditemukan di perangkat ini.';
+    }
+    video.classList.toggle('mirror', facing === 'user');
+    flipBtn.disabled = false;
+    startBtn.disabled = false;
+  }
+
   async function initCamera(){
     try{
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio:false });
+      const stream = await openStream(facing);
       video.srcObject = stream;
       hint.textContent = 'Kamera siap. Klik "MULAI" untuk ambil 4 foto berurutan.';
       startBtn.disabled = false;
@@ -712,13 +810,115 @@
     ctx.drawImage(video, (w-sw)/2, (h-sh)/2, sw, sh, 0, 0, dw, dh);
   }
 
+  // ---------- Filter ala digicam (khusus polaroid) ----------
+  const digiSelect = document.getElementById('digiSelect');
+  const dateBtn = document.getElementById('dateBtn');
+  let dateStamp = true;
+  dateBtn.addEventListener('click', ()=>{ dateStamp = dateBtn.classList.toggle('on'); });
+  digiSelect.addEventListener('change', ()=>{ if(appMode === 'polaroid') filterMode = digiSelect.value; });
+
+  const DIGI = {
+    //        saturasi, kontras, terang, gain RGB,          angkat hitam, noise, flash, vignette, pendar
+    ccd:    { sat:1.05, con:1.14, bri:12,  gain:[1.00,1.00,1.05], lift:10, noise:14, flash:0.22, vig:0.30, bloom:0.35 },
+    warm:   { sat:1.10, con:1.05, bri:8,   gain:[1.12,1.02,0.86], lift:18, noise:12, flash:0.10, vig:0.22, bloom:0.25 },
+    cool:   { sat:0.92, con:1.08, bri:8,   gain:[0.90,1.00,1.16], lift:16, noise:14, flash:0.10, vig:0.20, bloom:0.30 },
+    vivid:  { sat:1.45, con:1.18, bri:6,   gain:[1.03,1.01,1.00], lift:0,  noise:8,  flash:0.10, vig:0.15, bloom:0 },
+    dreamy: { sat:0.95, con:0.92, bri:20,  gain:[1.05,0.99,1.03], lift:24, noise:8,  flash:0.12, vig:0.10, bloom:0.70 },
+    night:  { sat:1.05, con:1.28, bri:2,   gain:[1.02,1.00,1.04], lift:0,  noise:22, flash:0.55, vig:0.85, bloom:0.20 },
+    phone:      { sat:0.88, con:0.98, bri:6,  gain:[1.04,1.01,0.95], lift:16, noise:16, flash:0,    vig:0.25, bloom:0,    soft:0.45 },
+    disposable: { sat:1.08, con:1.15, bri:6,  gain:[1.10,1.02,0.90], lift:12, noise:30, flash:0.40, vig:0.55, bloom:0.15 },
+    flash90:    { sat:1.30, con:1.26, bri:10, gain:[1.04,1.00,0.98], lift:4,  noise:26, flash:0.48, vig:0.40, bloom:0.10 },
+    leakcam:    { sat:1.05, con:1.06, bri:8,  gain:[1.08,1.00,0.92], lift:18, noise:24, flash:0.08, vig:0.25, bloom:0.20, leak:true },
+    gold:       { sat:1.12, con:1.04, bri:8,  gain:[1.13,1.04,0.82], lift:12, noise:9,  flash:0.05, vig:0.20, bloom:0.15 },
+    lomo:       { sat:1.40, con:1.35, bri:2,  gain:[1.05,1.00,0.96], lift:0,  noise:12, flash:0.12, vig:1.00, bloom:0 },
+    pink80:     { sat:0.95, con:0.98, bri:12, gain:[1.12,0.95,1.02], lift:22, noise:14, flash:0.08, vig:0.18, bloom:0.30, soft:0.25 },
+    matcha:     { sat:0.72, con:0.92, bri:14, gain:[0.96,1.07,0.90], lift:26, noise:10, flash:0.06, vig:0.12, bloom:0.35, soft:0.2 }
+  };
+
+  function applyDigi(canvas, mode){
+    const o = DIGI[mode];
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);
+    const img = ctx.getImageData(0,0,w,h);
+    const d = img.data;
+    for(let y=0; y<h; y++){
+      for(let x=0; x<w; x++){
+        const i = (y*w + x)*4;
+        const l = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+        const q = Math.hypot(x-w/2, y-h/2) / Math.hypot(w/2, h/2);
+        const light = (1 + o.flash*(1 - q*1.6)) * (1 - o.vig*q*q*0.6);
+        const n = (Math.random()-0.5)*o.noise;
+        for(let k=0; k<3; k++){
+          let v = l + (d[i+k]-l)*o.sat;
+          v = ((v-128)*o.con + 128 + o.bri) * o.gain[k] * light;
+          v = o.lift + v*(255-o.lift)/255;
+          d[i+k] = v + n;
+        }
+      }
+    }
+    ctx.putImageData(img,0,0);
+
+    if(o.soft){                            // detail diperhalus ala sensor lama
+      const half = document.createElement('canvas');
+      half.width = Math.max(1, Math.round(w/2.5)); half.height = Math.max(1, Math.round(h/2.5));
+      half.getContext('2d').drawImage(canvas, 0, 0, half.width, half.height);
+      ctx.save();
+      ctx.globalAlpha = o.soft;
+      ctx.drawImage(half, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    if(o.leak){                            // bocoran cahaya oranye di tepi
+      const g = ctx.createRadialGradient(0, h*0.35, 0, 0, h*0.35, w*0.7);
+      g.addColorStop(0,'rgba(255,110,30,.85)');
+      g.addColorStop(0.5,'rgba(255,60,60,.35)');
+      g.addColorStop(1,'rgba(255,60,60,0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,w,h);
+      ctx.restore();
+    }
+
+    if(o.bloom){
+      const small = document.createElement('canvas');
+      small.width = Math.max(1, Math.round(w/9)); small.height = Math.max(1, Math.round(h/9));
+      small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.globalAlpha = o.bloom;
+      ctx.drawImage(small, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    if(dateStamp){                         // cap tanggal oranye khas kamera lama
+      const t = new Date(), two = v => String(v).padStart(2,'0');
+      const text = "'" + two(t.getFullYear()%100) + ' ' + two(t.getMonth()+1) + ' ' + two(t.getDate());
+      ctx.save();
+      ctx.font = 'bold ' + Math.round(w*0.055) + 'px "Courier New", monospace';
+      ctx.textAlign = 'right';
+      ctx.shadowColor = 'rgba(255,90,0,.8)';
+      ctx.shadowBlur = w*0.012;
+      ctx.fillStyle = '#ff9a2e';
+      ctx.fillText(text, w*0.95, h*0.94);
+      ctx.restore();
+    }
+    return canvas;
+  }
+
+  function drawSquare(ctx, w, h, size){
+    const side = Math.min(w, h);
+    ctx.drawImage(video, (w-side)/2, (h-side)/2, side, side, 0, 0, size, size);
+  }
+
   function applyRetro(canvas, mode){
     const w = canvas.width, h = canvas.height;
     const ctx = canvas.getContext('2d');
 
     // warna lembut (diburamkan) dipakai sebagai "cat" untuk mode lukis
     let paint = null;
-    if(mode === 'tint'){
+    if(mode === 'tint' || mode === 'retrobooth'){
       const small = document.createElement('canvas');
       small.width = Math.max(1, Math.round(w/12)); small.height = Math.max(1, Math.round(h/12));
       small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
@@ -732,6 +932,11 @@
     const set = {
       v40:  { con:1.35, grain:0.13, vig:0.45, dark:[6,6,6],    light:[232,231,227] },
       v60:  { con:1.08, grain:0.08, vig:0.22, dark:[38,29,24], light:[240,229,213] },
+      vsepia:     { con:1.05, grain:0.09, vig:0.45, dark:[46,27,14], light:[240,217,178] },
+      analog:     { con:1.15, grain:0.17, vig:0.25, dark:[18,18,18], light:[236,236,234] },
+      hollywood:  { con:1.2,  grain:0.04, vig:0.6,  dark:[10,9,9],   light:[250,246,238], glow:0.55 },
+      retrobooth: { con:1.1,  grain:0.09, vig:0.3,  dark:[42,30,34], light:[250,236,212] },
+      noir:       { con:1.75, grain:0.08, vig:0.95, dark:[2,2,3],    light:[232,233,236] },
       tint: { con:1.15, grain:0.06, vig:0.55, dark:[28,18,14], light:[250,236,214] }
     }[mode];
     const img = ctx.getImageData(0,0,w,h);
@@ -756,6 +961,17 @@
       }
     }
     ctx.putImageData(img,0,0);
+    if(set.glow){                                   // pendar lembut ala potret studio
+      const soft = document.createElement('canvas');
+      soft.width = Math.max(1, Math.round(w/8)); soft.height = Math.max(1, Math.round(h/8));
+      soft.getContext('2d').drawImage(canvas, 0, 0, soft.width, soft.height);
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.globalAlpha = set.glow;
+      ctx.drawImage(soft, 0, 0, w, h);
+      ctx.restore();
+    }
     return canvas;
   }
 
@@ -767,20 +983,23 @@
     const isLondon = filterMode === 'london';
     const isRetro = RETRO.includes(filterMode);
     const rw = Math.round(Math.min(w, h*0.75)), rh = Math.round(rw/0.75);
-    const cw = (isRetro || isLondon) ? rw : isFilm ? Math.round(h*0.8) : w;
-    const ch = (isRetro || isLondon) ? rh : h;
+    const square = appMode === 'polaroid';
+    const side = Math.min(w, h);
+    const cw = square ? side : (isRetro || isLondon) ? rw : isFilm ? Math.round(h*0.8) : w;
+    const ch = square ? side : (isRetro || isLondon) ? rh : h;
     c.width = cw; c.height = ch;
     const ctx = c.getContext('2d');
-    // mirror to match preview
-    ctx.translate(cw,0);
-    ctx.scale(-1,1);
+    // kamera depan di-mirror seperti preview; kamera belakang tidak
+    if(facing === 'user'){ ctx.translate(cw,0); ctx.scale(-1,1); }
     if(filterMode === 'bw' || filterMode === 'koran'){ ctx.filter = 'grayscale(1) contrast(1.15)'; }
-    if(isRetro || isLondon){ drawPortrait(ctx, w, h, cw, ch); }
+    if(square){ drawSquare(ctx, w, h, side); }
+    else if(isRetro || isLondon){ drawPortrait(ctx, w, h, cw, ch); }
     else if(isFilm){ ctx.drawImage(video, (w-cw)/2, 0, cw, h, 0, 0, cw, h); }
     else { ctx.drawImage(video, 0, 0, w, h); }
     flashEl.classList.remove('pop'); void flashEl.offsetWidth; flashEl.classList.add('pop');
 
     let finalCanvas = c;
+    if(square){ finalCanvas = applyDigi(c, filterMode); }
     if(isRetro){ finalCanvas = applyRetro(c, filterMode); }
     if(isLondon){ finalCanvas = applyLondon(c, Math.floor(Math.random()*1e9)); }
     if(filterMode === 'sepia'){ finalCanvas = applyVintage(c, {}); }
@@ -818,7 +1037,9 @@
   async function startSequence(){
     if(busy) return;
     busy = true;
-    toggleBtns.forEach(b=>b.disabled = true);
+    filterSelect.disabled = true;
+    flipBtn.disabled = true;
+    document.querySelectorAll('#tabs button').forEach(b=>b.disabled = true);
     startBtn.disabled = true;
     resetBtn.disabled = true;
     downloadBtn.disabled = true;
@@ -840,13 +1061,17 @@
     startBtn.disabled = false;
     resetBtn.disabled = false;
     busy = false;
-    toggleBtns.forEach(b=>b.disabled = false);
+    filterSelect.disabled = false;
+    flipBtn.disabled = false;
+    document.querySelectorAll('#tabs button').forEach(b=>b.disabled = false);
   }
 
   async function retakeOne(index){
     if(busy) return;
     busy = true;
-    toggleBtns.forEach(b=>b.disabled = true);
+    filterSelect.disabled = true;
+    flipBtn.disabled = true;
+    document.querySelectorAll('#tabs button').forEach(b=>b.disabled = true);
     startBtn.disabled = true;
     resetBtn.disabled = true;
     downloadBtn.disabled = true;
@@ -866,16 +1091,102 @@
     startBtn.disabled = false;
     resetBtn.disabled = false;
     busy = false;
-    toggleBtns.forEach(b=>b.disabled = false);
+    filterSelect.disabled = false;
+    flipBtn.disabled = false;
+    document.querySelectorAll('#tabs button').forEach(b=>b.disabled = false);
   }
 
-  function resetAll(){
+  function clearStrip(){
     shots = [];
     frames.forEach(f=>clearFrame(+f.dataset.slot));
     shotCounter.textContent = '0 / 4';
     downloadBtn.disabled = true;
     hint.textContent = 'Klik "MULAI" untuk ambil 4 foto berurutan.';
   }
+
+  // ---------- Polaroid ----------
+  const polaImg = document.getElementById('polaImg');
+  const polaCaption = document.getElementById('polaCaption');
+  const polaDownload = document.getElementById('polaDownload');
+  const tabBtns = document.querySelectorAll('#tabs button');
+  let polaShot = null;
+
+  function setBusy(v){
+    busy = v;
+    [startBtn, resetBtn, flipBtn, filterSelect, digiSelect, dateBtn, ...tabBtns].forEach(el=>el.disabled = v);
+    polaDownload.disabled = v || !polaShot;
+  }
+
+  async function takePolaroid(){
+    if(busy) return;
+    setBusy(true);
+    hint.textContent = 'Bersiap...';
+    await runCountdown();
+    polaShot = capture();
+    polaImg.src = polaShot;
+    polaImg.style.display = 'block';
+    setBusy(false);
+    hint.textContent = 'Jadi! Tulis caption di bawah foto, lalu unduh. Klik "JEPRET" lagi untuk mengganti.';
+  }
+
+  function clearPolaroid(){
+    polaShot = null;
+    polaImg.removeAttribute('src');
+    polaImg.style.display = 'none';
+    polaCaption.value = '';
+    polaDownload.disabled = true;
+  }
+
+  function resetAll(){
+    if(appMode === 'polaroid'){ clearPolaroid(); hint.textContent = 'Klik "JEPRET" untuk ambil 1 foto polaroid.'; }
+    else clearStrip();
+  }
+
+  async function downloadPolaroid(){
+    if(!polaShot) return;
+    const im = new Image();
+    await new Promise(res=>{ im.onload = res; im.src = polaShot; });
+    const cv = document.createElement('canvas');
+    cv.width = 900; cv.height = 1090;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#fdfcf8';
+    c.fillRect(0,0,cv.width,cv.height);
+    c.drawImage(im, 45, 45, 810, 810);
+    c.fillStyle = '#222';
+    c.textAlign = 'center';
+    c.font = '52px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive';
+    c.fillText(polaCaption.value, 450, 985, 810);
+    const a = document.createElement('a');
+    a.download = randomName('polaroid');
+    a.href = cv.toDataURL('image/jpeg', 0.95);
+    a.click();
+  }
+
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(busy || btn.dataset.app === appMode) return;
+      tabBtns.forEach(b=>b.classList.toggle('active', b === btn));
+      if(appMode === 'booth') boothFilter = filterMode;
+      appMode = btn.dataset.app;
+      const pola = appMode === 'polaroid';
+      document.body.classList.toggle('pola', pola);
+      viewfinder.classList.toggle('polaroid-mode', pola);
+      if(pola){
+        filterMode = digiSelect.value;
+        video.classList.remove('bw','koran','sepia','film','london');
+        viewfinder.classList.remove('koran-mode','sepia-mode','film-mode','london-mode','retro-mode');
+        if(!pvRaf) pvLoop();
+      } else {
+        restoring = true;
+        filterSelect.value = boothFilter;
+        filterSelect.dispatchEvent(new Event('change'));
+        restoring = false;
+      }
+      startBtn.textContent = pola ? 'JEPRET · 1 FOTO' : 'MULAI · 4 FOTO';
+      hint.textContent = pola ? 'Klik "JEPRET" untuk ambil 1 foto polaroid.' : 'Klik "MULAI" untuk ambil 4 foto berurutan.';
+    });
+  });
+  polaDownload.addEventListener('click', downloadPolaroid);
 
   frames.forEach(frame=>{
     const retake = frame.querySelector('.retake');
@@ -960,7 +1271,8 @@
     link.click();
   }
 
-  startBtn.addEventListener('click', startSequence);
+  flipBtn.addEventListener('click', flipCamera);
+  startBtn.addEventListener('click', ()=> appMode === 'polaroid' ? takePolaroid() : startSequence());
   resetBtn.addEventListener('click', resetAll);
   downloadBtn.addEventListener('click', buildStripAndDownload);
 
