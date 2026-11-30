@@ -377,16 +377,164 @@
     body.pola .cam-pad small{ display:none; }
   }
 
+  /* ===== roll hasil polaroid (pilih yang mau disimpan) ===== */
+  .roll-head{ width:100%; display:flex; justify-content:space-between; align-items:center; margin-top:22px; font:bold 11px 'Courier New', monospace; letter-spacing:.06em; }
+  .roll-head[hidden]{ display:none; }
+  .roll-head button{ font:inherit; background:none; border:1px solid currentColor; border-radius:999px; padding:4px 10px; cursor:pointer; color:inherit; }
+  .roll{ width:100%; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:10px; }
+  .roll:empty{ display:none; }
+  .roll .th{ position:relative; aspect-ratio:var(--pola, 62/62); background:#fdfcf8; padding:3px 3px 9px; box-shadow:0 2px 6px rgba(0,0,0,.18); cursor:pointer; border-radius:2px; outline:3px solid transparent; transition:outline-color .15s, transform .15s; }
+  .roll .th img{ width:100%; height:100%; object-fit:cover; display:block; opacity:.55; transition:opacity .15s; }
+  .roll .th.sel{ outline-color:#c0392b; }
+  .roll .th.sel img{ opacity:1; }
+  .roll .th.cur{ transform:translateY(-3px); }
+  .roll .th .ck{ position:absolute; top:-6px; left:-6px; width:20px; height:20px; border-radius:50%; background:#fff; border:2px solid #999; font:bold 12px/16px system-ui; text-align:center; color:#fff; }
+  .roll .th.sel .ck{ background:#c0392b; border-color:#c0392b; }
+  .roll .th .del{ position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; background:#161311; color:#fff; border:none; font:bold 12px/20px system-ui; padding:0; cursor:pointer; }
   /* ===== layar simpan: tekan lama gambar untuk simpan ke galeri ===== */
-  .save-ov{ position:fixed; inset:0; z-index:9999; background:rgba(8,6,5,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; }
+  .save-ov{ position:fixed; inset:0; z-index:9999; background:rgba(8,6,5,.92); display:none; flex-direction:column; align-items:center; gap:14px; padding:16px; overflow-y:auto; }
+  .save-ov .save-list{ display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; margin:auto 0; }
   .save-ov.show{ display:flex; }
-  .save-ov img{ max-width:100%; max-height:68vh; object-fit:contain; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6);
+  .save-ov img{ max-width:100%; max-height:68vh; flex-shrink:0; object-fit:contain; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6);
     -webkit-touch-callout:default !important; -webkit-user-select:auto !important; user-select:auto !important; pointer-events:auto !important; }
   .save-ov .save-tip{ color:#f3ead8; font:600 14px/1.4 system-ui, sans-serif; text-align:center; max-width:340px; }
   .save-ov .save-tip small{ display:block; opacity:.7; font-weight:400; margin-top:4px; }
   .save-ov .save-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .save-ov button{ font:bold 13px system-ui, sans-serif; padding:10px 16px; border-radius:999px; border:1px solid #f3ead8; background:transparent; color:#f3ead8; cursor:pointer; }
   .save-ov button.primary{ background:#f3ead8; color:#161311; }
+
+  /* =========================================================
+     Tampilan "kamera laptop" untuk tab PHOTOBOOTH
+     (layar gelap + bezel + kamera di atas + toolbar jepret)
+     ========================================================= */
+  .lap-notch, .lap-bar, .lap-base, .lap-title{ display:none; }
+  body:not(.pola) .booth{
+    position:relative; width:540px; max-width:94vw;
+    background:#1c1c1e; color:#f2f2f7;
+    border:solid #0a0a0b; border-width:30px 14px 16px; border-radius:22px 22px 10px 10px;
+    padding:0 0 16px;
+    box-shadow:0 0 0 1.5px #3a3a3d, 0 24px 50px rgba(0,0,0,.35);
+    margin-bottom:26px;
+  }
+  body:not(.pola) .lap-notch{
+    display:flex; position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    align-items:center; gap:7px;
+  }
+  .lap-notch .lens{ width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #4a5a7a 0 18%, #0f1218 45%, #050607 100%); box-shadow:0 0 0 1.5px #1e1f22; }
+  .lap-notch .led{ width:5px; height:5px; border-radius:50%; background:#2b2d2f; transition:background .3s, box-shadow .3s; }
+  .lap-notch .led.on{ background:#32d74b; box-shadow:0 0 6px #32d74b; }
+  body:not(.pola) .lap-base{
+    display:block; position:absolute; left:-52px; right:-52px; bottom:-34px; height:18px;
+    background:linear-gradient(#e4e5e8, #b7b9be 70%, #8e9096);
+    border-radius:2px 2px 16px 16px; box-shadow:0 10px 18px rgba(0,0,0,.25);
+  }
+  body:not(.pola) .lap-base::before{
+    content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:110px; height:7px; border-radius:0 0 8px 8px; background:linear-gradient(#a6a8ad, #c9cbcf);
+  }
+  body:not(.pola) .lap-title{
+    display:flex; align-items:center; justify-content:center; position:relative;
+    height:34px; background:#2c2c2e; border-bottom:1px solid #111;
+    border-radius:8px 8px 0 0; font:600 12px system-ui, -apple-system, sans-serif; color:#c7c7cc; letter-spacing:.3px;
+  }
+  .lap-title .dots{ position:absolute; left:12px; display:flex; gap:6px; }
+  .lap-title .dots i{ width:10px; height:10px; border-radius:50%; background:#4a4a4e; }
+  body:not(.pola) .cam-screen{ background:#000; padding:0; }
+  body:not(.pola) .viewfinder{ border:none; border-radius:0; }
+  body:not(.pola) .viewfinder.london-mode,
+  body:not(.pola) .viewfinder.retro-mode,
+  body:not(.pola) .viewfinder.film-mode{ max-width:320px; }
+  body:not(.pola) .shot-counter{ font-family:system-ui, sans-serif; border-radius:999px; padding:3px 10px; }
+
+  body:not(.pola) .lap-bar{
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    padding:14px 16px; background:#232325; border-top:1px solid #111;
+  }
+  .lap-bar .side{ display:flex; gap:8px; }
+  .lap-bar .side.r{ justify-content:flex-end; }
+  .lap-bar .ico{
+    font:600 11px system-ui, sans-serif; color:#e5e5ea; background:#3a3a3c; border:none;
+    border-radius:8px; padding:8px 12px; cursor:pointer; letter-spacing:.3px;
+  }
+  .lap-bar .ico:hover{ background:#48484a; }
+  .lap-bar .ico:disabled{ opacity:.4; cursor:not-allowed; }
+  .lap-shutter{
+    width:62px; height:62px; border-radius:50%; cursor:pointer; padding:0;
+    border:4px solid #e5e5ea; background:#ff3b30; box-shadow:inset 0 0 0 3px #232325;
+    transition:transform .1s, background .2s;
+  }
+  .lap-shutter:hover{ background:#ff5147; }
+  .lap-shutter:active{ transform:scale(.93); }
+  .lap-shutter:disabled{ background:#5a5a5e; border-color:#7a7a7e; cursor:not-allowed; }
+  .lap-shutter-label{ grid-column:2; text-align:center; font:600 10px system-ui, sans-serif; color:#8e8e93; margin-top:6px; letter-spacing:.4px; }
+
+  body:not(.pola) .controls{ padding:0 16px; margin-top:14px; }
+  body:not(.pola) #startBtn, body:not(.pola) #flipBtn, body:not(.pola) #resetBtn{ display:none; }
+  body:not(.pola) .filter-select{ background:#2c2c2e; color:#f2f2f7; border-color:#3a3a3c; font-family:system-ui, -apple-system, sans-serif; border-radius:10px; }
+  body:not(.pola) .fx{ padding:0 16px; color:#8e8e93; font-family:system-ui, sans-serif; }
+  body:not(.pola) .fx button{ border-color:#3a3a3c; color:#c7c7cc; border-radius:8px; }
+  body:not(.pola) .fx button.on{ background:#0a84ff; border-color:#0a84ff; color:#fff; }
+  body:not(.pola) .hint{ padding:0 16px; color:#8e8e93; font-family:system-ui, sans-serif; }
+  @media (max-width: 720px){
+    body:not(.pola) .booth{ border-width:24px 8px 12px; border-radius:16px 16px 8px 8px; }
+    body:not(.pola) .lap-notch{ top:-18px; }
+    body:not(.pola) .lap-base{ left:-18px; right:-18px; }
+    body:not(.pola) .stage{ gap:56px; }
+  }
+
+  /* ===== v8: layar laptop landscape ===== */
+  body:not(.pola) .stage{ max-width:1100px; gap:44px; }
+  body:not(.pola) .booth{
+    width:760px; max-width:94vw; border-width:18px 12px 20px; border-radius:18px 18px 4px 4px;
+    padding:0; background:#0a0a0b; overflow:visible; margin-bottom:40px;
+  }
+  body:not(.pola) .lap-notch{ top:-14px; }
+  body:not(.pola) .lap-title{ border-radius:0; height:28px; font-size:11px; }
+  body:not(.pola) .cam-main{ display:block; }
+  body:not(.pola) .cam-screen{ display:flex; align-items:center; justify-content:center; aspect-ratio:16/9; width:100%; overflow:hidden; }
+  body:not(.pola) .cam-screen .viewfinder{ height:100%; width:auto; max-width:100% !important; margin:0; }
+  body:not(.pola) .controls{ display:none; }
+  body:not(.pola) .lap-bar{ grid-template-columns:1fr auto 1fr; padding:10px 14px 8px; gap:10px; background:#1c1c1e; border-top:1px solid #000; }
+  .lap-bar .side{ align-items:center; }
+  .lap-sel{ font:600 11px system-ui, -apple-system, sans-serif; color:#e5e5ea; background:#3a3a3c; border:none; border-radius:8px; padding:7px 8px; cursor:pointer; max-width:150px; }
+  .lap-sel:disabled{ opacity:.4; cursor:not-allowed; }
+  body:not(.pola) .lap-shutter{ width:54px; height:54px; }
+  body:not(.pola) .lap-shutter-label{ margin-top:2px; white-space:nowrap; }
+  body:not(.pola) .fx{ margin:0; padding:6px 14px 4px; background:#1c1c1e; font-size:10px; }
+  body:not(.pola) .fx button{ padding:4px 9px; }
+  body:not(.pola) .hint{ margin:0; padding:2px 14px 10px; background:#1c1c1e; font-size:10.5px; }
+  body:not(.pola) .lap-base{ left:-70px; right:-70px; bottom:-38px; height:18px; }
+  @media (max-width: 720px){
+    body:not(.pola) .booth{ border-width:12px 7px 12px; border-radius:12px 12px 3px 3px; }
+    body:not(.pola) .lap-notch{ top:-9px; }
+    body:not(.pola) .lap-notch .lens{ width:6px; height:6px; }
+    body:not(.pola) .lap-base{ left:-14px; right:-14px; bottom:-26px; height:12px; }
+    body:not(.pola) .lap-base::before{ width:60px; height:4px; }
+    body:not(.pola) .lap-bar{ grid-template-columns:1fr auto 1fr; padding:8px; gap:6px; }
+    .lap-bar .side{ flex-direction:column; align-items:stretch; gap:5px; }
+    .lap-sel, .lap-bar .ico{ max-width:none; font-size:10px; padding:6px; }
+    body:not(.pola) .lap-shutter{ width:48px; height:48px; }
+  }
+
+  /* ===== v9: tema putih bersih ===== */
+  body:not(.pola) .booth{ background:#ffffff; color:#1d1d1f; border-color:#1d1d1f; box-shadow:0 0 0 1px #c7c7cc, 0 30px 60px rgba(0,0,0,.18); }
+  body:not(.pola) .lap-title{ background:#f5f5f7; color:#3a3a3c; border-bottom:1px solid #e5e5ea; }
+  .lap-title .dots i{ border:0.5px solid rgba(0,0,0,.12); }
+  .lap-title .dots i:nth-child(1){ background:#ff5f57 !important; }
+  .lap-title .dots i:nth-child(2){ background:#febc2e !important; }
+  .lap-title .dots i:nth-child(3){ background:#28c840 !important; }
+  body:not(.pola) .cam-screen{ background:#f2f2f4; }
+  body:not(.pola) .lap-bar{ background:#ffffff; border-top:1px solid #e5e5ea; }
+  body:not(.pola) .lap-bar .ico, body:not(.pola) .lap-sel{ background:#f2f2f4; color:#1d1d1f; border:1px solid #e5e5ea; }
+  body:not(.pola) .lap-bar .ico:hover{ background:#e8e8ed; }
+  body:not(.pola) .lap-shutter{ background:#ff3b30; border-color:#d1d1d6; box-shadow:inset 0 0 0 3px #fff, 0 2px 8px rgba(255,59,48,.25); }
+  body:not(.pola) .lap-shutter:disabled{ background:#d1d1d6; border-color:#e5e5ea; box-shadow:inset 0 0 0 3px #fff; }
+  body:not(.pola) .lap-shutter-label{ color:#8e8e93; }
+  body:not(.pola) .fx, body:not(.pola) .hint{ background:#ffffff; color:#8e8e93; }
+  body:not(.pola) .fx button{ border-color:#e5e5ea; color:#3a3a3c; background:#fff; }
+  body:not(.pola) .fx button.on{ background:#1d1d1f; border-color:#1d1d1f; color:#fff; }
+  body:not(.pola) .shot-counter{ background:rgba(255,255,255,.85); color:#1d1d1f; }
+  body:not(.pola) .lap-base{ background:linear-gradient(#f2f2f4, #d6d7db 70%, #b9bbc0); }
 </style>
 </head>
 <body>
@@ -405,6 +553,8 @@
 
   <div class="stage">
     <div class="booth">
+      <div class="lap-notch" aria-hidden="true"><span class="lens"></span><span class="led" id="lapLed"></span></div>
+      <div class="lap-title"><span class="dots"><i></i><i></i><i></i></span>Photobooth</div>
       <div class="cam-top"><div class="cam-flash"></div><span>DIGICAM</span><div class="cam-lamp"></div></div>
       <div class="cam-main">
       <div class="cam-screen">
@@ -427,6 +577,13 @@
         </div>
         <button type="button" class="flip" id="camFlip">&#8635; BALIK</button>
       </div>
+      </div>
+
+      <div class="lap-bar">
+        <div class="side"><button type="button" class="ico" id="lapReset">Ulang</button><select class="lap-sel" id="lapFilter" aria-label="Filter"></select></div>
+        <button type="button" class="lap-shutter" id="lapShutter" aria-label="Jepret"></button>
+        <div class="side r"><select class="lap-sel" id="lapTimer" aria-label="Timer"></select><button type="button" class="ico" id="lapFlip">&#8635; Balik</button></div>
+        <div class="lap-shutter-label" id="lapLabel">MULAI · 4 FOTO</div>
       </div>
 
       <div class="controls">
@@ -488,6 +645,7 @@
         <button data-fx="leak">LIGHT LEAK</button>
       </div>
       <div class="hint" id="hint">Izinkan akses kamera untuk mulai. Pilih timer sesuai kebutuhan, atau tanpa timer.</div>
+      <div class="lap-base" aria-hidden="true"></div>
     </div>
 
     <div class="pola-wrap">
@@ -495,8 +653,13 @@
       <div class="polaroid">
         <div class="photo"><img id="polaImg" alt="Foto polaroid"></div>
       </div>
+      <div class="roll-head" id="rollHead" hidden>
+        <span id="rollCount">0 foto</span>
+        <button type="button" id="rollAll">PILIH SEMUA</button>
+      </div>
+      <div class="roll" id="roll"></div>
       <div class="strip-actions">
-        <button class="btn" id="polaDownload" disabled>UNDUH POLAROID</button>
+        <button class="btn" id="polaDownload" disabled>SIMPAN TERPILIH</button>
       </div>
     </div>
 
@@ -516,8 +679,8 @@
   </div>
 
 <div class="save-ov" id="saveOv" role="dialog" aria-label="Simpan foto">
-  <div class="save-tip">📲 Tekan lama foto di bawah, lalu pilih <b>"Simpan ke Foto"</b> / <b>"Simpan gambar"</b><small>Di laptop: klik kanan → Simpan gambar, atau pakai tombol Unduh.</small></div>
-  <img id="saveImg" alt="Hasil foto — tekan lama untuk simpan">
+  <div class="save-tip">📲 Tekan lama tiap foto di bawah, lalu pilih <b>"Simpan ke Foto"</b> / <b>"Simpan gambar"</b><small>Di laptop: klik kanan → Simpan gambar, atau pakai tombol Unduh.</small></div>
+  <div class="save-list" id="saveList"></div>
   <div class="save-row">
     <button class="primary" id="saveShare" hidden>Bagikan / Simpan</button>
     <button id="saveDl">Unduh</button>
@@ -1275,12 +1438,55 @@
   const polaImg = document.getElementById('polaImg');
   const polaDownload = document.getElementById('polaDownload');
   const tabBtns = document.querySelectorAll('#tabs button');
-  let polaShot = null;
+  let polaShot = null;          // foto yang sedang tampil di polaroid besar
+  let polaRoll = [];             // semua jepretan: {src, sel}
+  let polaCur = -1;
+  const roll = document.getElementById('roll');
+  const rollHead = document.getElementById('rollHead');
+  const rollCount = document.getElementById('rollCount');
+  const rollAll = document.getElementById('rollAll');
+
+  function showPola(i){
+    polaCur = i;
+    polaShot = i >= 0 ? polaRoll[i].src : null;
+    if(polaShot){ polaImg.src = polaShot; polaImg.style.display = 'block'; }
+    else { polaImg.removeAttribute('src'); polaImg.style.display = 'none'; }
+  }
+  function renderRoll(){
+    roll.innerHTML = '';
+    polaRoll.forEach((it, i)=>{
+      const d = document.createElement('div');
+      d.className = 'th' + (it.sel ? ' sel' : '') + (i === polaCur ? ' cur' : '');
+      d.title = 'Ketuk untuk pilih / batal pilih';
+      d.innerHTML = '<img alt="Jepretan ' + (i+1) + '"><span class="ck">' + (it.sel ? '\u2713' : '') + '</span><button type="button" class="del" aria-label="Hapus">\u00D7</button>';
+      d.querySelector('img').src = it.src;
+      d.addEventListener('click', ()=>{ if(busy) return; it.sel = !it.sel; showPola(i); renderRoll(); });
+      d.querySelector('.del').addEventListener('click', e=>{
+        e.stopPropagation(); if(busy) return;
+        polaRoll.splice(i, 1);
+        showPola(polaRoll.length ? Math.min(i, polaRoll.length-1) : -1);
+        renderRoll();
+      });
+      roll.appendChild(d);
+    });
+    const n = polaRoll.filter(x=>x.sel).length;
+    rollHead.hidden = !polaRoll.length;
+    rollCount.textContent = polaRoll.length + ' foto \u00B7 ' + n + ' dipilih';
+    rollAll.textContent = n === polaRoll.length && n ? 'BATAL SEMUA' : 'PILIH SEMUA';
+    polaDownload.textContent = n ? 'SIMPAN TERPILIH (' + n + ')' : 'SIMPAN TERPILIH';
+    polaDownload.disabled = busy || !n;
+  }
+  rollAll.addEventListener('click', ()=>{
+    if(busy) return;
+    const all = polaRoll.every(x=>x.sel);
+    polaRoll.forEach(x=> x.sel = !all);
+    renderRoll();
+  });
 
   function setBusy(v){
     busy = v;
     [startBtn, resetBtn, flipBtn, filterSelect, digiSelect, sizeSelect, timerSelect, ...tabBtns].forEach(el=>el.disabled = v);
-    polaDownload.disabled = v || !polaShot;
+    polaDownload.disabled = v || !polaRoll.some(x=>x.sel);
   }
 
   async function takePolaroid(){
@@ -1288,18 +1494,17 @@
     setBusy(true);
     hint.textContent = 'Bersiap...';
     await runCountdown();
-    polaShot = capture();
-    polaImg.src = polaShot;
-    polaImg.style.display = 'block';
+    polaRoll.push({ src: capture(), sel: true });
+    showPola(polaRoll.length - 1);
     setBusy(false);
-    hint.textContent = 'Jadi! Klik "UNDUH POLAROID" untuk menyimpan, atau "JEPRET" lagi untuk mengganti.';
+    renderRoll();
+    hint.textContent = 'Jadi! Jepret lagi sebanyak yang kamu mau, lalu ketuk foto di bawah untuk pilih/batal pilih, dan klik "SIMPAN TERPILIH".';
   }
 
   function clearPolaroid(){
-    polaShot = null;
-    polaImg.removeAttribute('src');
-    polaImg.style.display = 'none';
-    polaDownload.disabled = true;
+    polaRoll = [];
+    showPola(-1);
+    renderRoll();
   }
 
   function resetAll(){
@@ -1307,10 +1512,9 @@
     else clearStrip();
   }
 
-  async function downloadPolaroid(){
-    if(!polaShot) return;
+  async function renderPolaroid(src){
     const im = new Image();
-    await new Promise(res=>{ im.onload = res; im.src = polaShot; });
+    await new Promise(res=>{ im.onload = res; im.src = src; });
     const z = SIZES[sizeSelect.value], k = 300/25.4;   // 300 dpi, ukuran cetak asli
     const cv = document.createElement('canvas');
     cv.width = Math.round(z.w*k); cv.height = Math.round(z.h*k);
@@ -1318,7 +1522,14 @@
     c.fillStyle = '#fdfcf8';
     c.fillRect(0,0,cv.width,cv.height);
     c.drawImage(im, (z.w-z.pw)/2*k, z.top*k, z.pw*k, z.ph*k);
-    showSave(cv.toDataURL('image/jpeg', 0.95), randomName('polaroid'));
+    return cv.toDataURL('image/jpeg', 0.95);
+  }
+  async function downloadPolaroid(){
+    const picked = polaRoll.filter(x=>x.sel);
+    if(!picked.length) return;
+    const items = [];
+    for(const it of picked) items.push({ url: await renderPolaroid(it.src), name: randomName('polaroid') });
+    showSave(items);
   }
 
   tabBtns.forEach(btn=>{
@@ -1424,29 +1635,47 @@
 
   // ===== layar simpan (tekan lama → simpan ke galeri) =====
   const saveOv = document.getElementById('saveOv');
-  const saveImg = document.getElementById('saveImg');
+  const saveList = document.getElementById('saveList');
   const saveShare = document.getElementById('saveShare');
-  let saveData = null, saveName = 'photobooth.jpg';
+  let saveItems = [];
   function dataToFile(url, name){
     const [h, b64] = url.split(',');
     const bin = atob(b64), arr = new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
     return new File([arr], name, { type: h.match(/:(.*?);/)[1] });
   }
+  // showSave(url, name) untuk 1 foto, atau showSave([{url, name}, ...]) untuk banyak
   function showSave(url, name){
-    saveData = url; saveName = name || saveName;
-    saveImg.src = url;
+    saveItems = Array.isArray(url) ? url : [{ url, name: name || 'photobooth.jpg' }];
+    saveList.innerHTML = '';
+    saveItems.forEach((it, i)=>{
+      const im = document.createElement('img');
+      im.src = it.url; im.alt = 'Foto ' + (i+1) + ' — tekan lama untuk simpan';
+      saveList.appendChild(im);
+    });
     let canShare = false;
-    try{ canShare = !!(navigator.canShare && navigator.canShare({ files:[dataToFile(url, saveName)] })); }catch(e){}
+    try{ canShare = !!(navigator.canShare && navigator.canShare({ files: saveItems.map(it=>dataToFile(it.url, it.name)) })); }catch(e){}
     saveShare.hidden = !canShare;
+    saveShare.textContent = saveItems.length > 1 ? 'Bagikan / Simpan semua (' + saveItems.length + ')' : 'Bagikan / Simpan';
+    document.getElementById('saveDl').textContent = saveItems.length > 1 ? 'Unduh semua' : 'Unduh';
+    saveOv.scrollTop = 0;
     saveOv.classList.add('show');
   }
-  document.getElementById('saveDl').addEventListener('click', ()=>{
-    const a = document.createElement('a');
-    a.download = saveName; a.href = saveData; a.click();
+  document.getElementById('saveDl').addEventListener('click', async ()=>{
+    // pakai Blob URL (bukan data URL) — data URL sering diblokir/diabaikan di Chrome HP & Safari
+    for(const it of saveItems){
+      try{
+        const url = URL.createObjectURL(dataToFile(it.url, it.name));
+        const a = document.createElement('a');
+        a.href = url; a.download = it.name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 60000);
+      }catch(e){ console.warn(e); }
+      await new Promise(r=>setTimeout(r, 500));   // jeda agar browser tidak memblokir unduhan beruntun
+    }
   });
   saveShare.addEventListener('click', async ()=>{
-    try{ await navigator.share({ files:[dataToFile(saveData, saveName)], title:'Photobooth' }); }catch(e){}
+    try{ await navigator.share({ files: saveItems.map(it=>dataToFile(it.url, it.name)), title:'Photobooth' }); }catch(e){}
   });
   document.getElementById('saveClose').addEventListener('click', ()=> saveOv.classList.remove('show'));
   saveOv.addEventListener('click', e=>{ if(e.target === saveOv) saveOv.classList.remove('show'); });
@@ -1474,6 +1703,39 @@
   digiSelect.addEventListener('change', updateOsd);
   timerSelect.addEventListener('change', updateOsd);
   updateOsd();
+
+
+  // ---------- toolbar kamera laptop (tab PHOTOBOOTH) ----------
+  const lapShutter = document.getElementById('lapShutter');
+  const lapReset = document.getElementById('lapReset');
+  const lapFlip = document.getElementById('lapFlip');
+  const lapLabel = document.getElementById('lapLabel');
+  const lapLed = document.getElementById('lapLed');
+  lapShutter.addEventListener('click', ()=> startBtn.click());
+  lapReset.addEventListener('click', ()=> resetBtn.click());
+  lapFlip.addEventListener('click', ()=> flipBtn.click());
+  function syncLap(){
+    lapShutter.disabled = startBtn.disabled;
+    lapReset.disabled = resetBtn.disabled;
+    lapFlip.disabled = flipBtn.disabled;
+    lapLabel.textContent = startBtn.textContent;
+  }
+  const lapObs = new MutationObserver(syncLap);
+  [startBtn, resetBtn, flipBtn].forEach(el=> lapObs.observe(el, { attributes:true, childList:true, characterData:true, subtree:true }));
+  video.addEventListener('playing', ()=> lapLed.classList.add('on'));
+  video.addEventListener('emptied', ()=> lapLed.classList.remove('on'));
+  syncLap();
+
+  // select kecil di toolbar laptop = cermin dari select asli
+  function mirrorSelect(mini, real){
+    mini.innerHTML = real.innerHTML;
+    mini.value = real.value;
+    mini.addEventListener('change', ()=>{ real.value = mini.value; real.dispatchEvent(new Event('change')); });
+    real.addEventListener('change', ()=>{ mini.value = real.value; });
+    new MutationObserver(()=>{ mini.disabled = real.disabled; }).observe(real, { attributes:true });
+  }
+  mirrorSelect(document.getElementById('lapFilter'), filterSelect);
+  mirrorSelect(document.getElementById('lapTimer'), timerSelect);
 
   startBtn.disabled = true;
   initCamera();
