@@ -325,20 +325,17 @@
   .tabs button{ font:inherit; font-size:12px; letter-spacing:2px; padding:9px 20px; border-radius:22px; border:1px solid #cfc7b8; background:transparent; color:var(--cream-dim); cursor:pointer; }
   .tabs button.active{ background:var(--cream); border-color:var(--cream); color:#fff; }
   .tabs button:disabled{ cursor:not-allowed; opacity:.5; }
-  .viewfinder.polaroid-mode{ aspect-ratio:1/1 !important; max-width:400px !important; margin:0 auto; }
+  .viewfinder.polaroid-mode{ aspect-ratio:var(--pola, 62/62) !important; max-width:400px !important; margin:0 auto; }
   .pola-wrap{ display:none; flex-direction:column; align-items:center; width:280px; }
-  .polaroid{ width:270px; background:#fdfcf8; padding:14px 14px 12px; box-shadow:0 12px 28px rgba(0,0,0,.2), 0 0 0 1px #e4dccb; transform:rotate(1.5deg); }
-  .polaroid .photo{ width:100%; aspect-ratio:1/1; background:#1b1917; }
+  .polaroid{ width:270px; background:#fdfcf8; padding:14px 14px 56px; box-shadow:0 12px 28px rgba(0,0,0,.2), 0 0 0 1px #e4dccb; transform:rotate(1.5deg); }
+  .polaroid .photo{ width:100%; aspect-ratio:var(--pola, 62/62); background:#1b1917; }
   .polaroid .photo img{ display:none; width:100%; height:100%; object-fit:cover; }
-  .polaroid input{ width:100%; border:none; background:transparent; text-align:center; font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive; font-size:16px; color:#222; padding:16px 0 10px; }
   body.pola .strip-wrap{ display:none; }
   body.pola .pola-wrap{ display:flex; }
   body.pola .shot-counter{ display:none; }
 
-  .digi{ display:none; width:100%; gap:8px; }
-  .digi select{ flex:1; }
-  .digi button{ font:inherit; font-size:11px; border:1px solid #cfc7b8; border-radius:20px; padding:0 14px; background:transparent; color:var(--cream-dim); cursor:pointer; }
-  .digi button.on{ background:var(--cream); border-color:var(--cream); color:#fff; }
+  .digi{ display:none; width:100%; gap:8px; flex-wrap:wrap; }
+  .digi select{ flex:1 1 100%; }
   body.pola .digi{ display:flex; }
   body.pola #filterSelect, body.pola #fxBar{ display:none !important; }
 
@@ -399,9 +396,26 @@
             <option value="lomo">Lomo</option>
             <option value="pink80">Pink 80-an</option>
             <option value="matcha">Matcha</option>
+            <option value="vhs">Camcorder VHS</option>
+            <option value="mono">Hitam Putih Digicam</option>
+            <option value="neon">Y2K Neon</option>
+            <option value="overflash">Overexposed Flash</option>
+            <option value="cross">Cross Process</option>
+            <option value="fisheye">Fisheye</option>
           </select>
-          <button type="button" class="on" id="dateBtn">TANGGAL</button>
+          <select class="filter-select" id="sizeSelect" aria-label="Pilih ukuran polaroid">
+            <option value="mini">Mini &middot; 5,4 x 8,6 cm</option>
+            <option value="square" selected>Square &middot; 7,2 x 8,6 cm</option>
+            <option value="wide">Wide &middot; 10,8 x 8,6 cm</option>
+            <option value="klasik">Klasik &middot; 8,8 x 10,7 cm</option>
+          </select>
         </div>
+        <select class="filter-select" id="timerSelect" aria-label="Pilih timer">
+          <option value="3" selected>Timer 3 detik</option>
+          <option value="5">Timer 5 detik</option>
+          <option value="10">Timer 10 detik</option>
+          <option value="0">Tanpa timer</option>
+        </select>
         <button class="btn" id="startBtn">MULAI &middot; 4 FOTO</button>
         <button class="btn ghost" id="resetBtn">ULANG</button>
         <button class="btn ghost" id="flipBtn" type="button">&#8635; BALIK KAMERA</button>
@@ -413,14 +427,13 @@
         <button data-fx="dust">DEBU &amp; GORES</button>
         <button data-fx="leak">LIGHT LEAK</button>
       </div>
-      <div class="hint" id="hint">Izinkan akses kamera untuk mulai. Setiap foto diambil otomatis dengan hitungan mundur 3 detik.</div>
+      <div class="hint" id="hint">Izinkan akses kamera untuk mulai. Pilih timer sesuai kebutuhan, atau tanpa timer.</div>
     </div>
 
     <div class="pola-wrap">
       <div class="strip-label">HASIL POLAROID</div>
       <div class="polaroid">
         <div class="photo"><img id="polaImg" alt="Foto polaroid"></div>
-        <input id="polaCaption" maxlength="26" placeholder="tulis caption..." aria-label="Caption polaroid">
       </div>
       <div class="strip-actions">
         <button class="btn" id="polaDownload" disabled>UNDUH POLAROID</button>
@@ -510,12 +523,12 @@
       const isRetro = RETRO.includes(filterMode);
       const pw = (isRetro || isLondon) ? Math.round(ch*0.75) : cw;
       const square = appMode === 'polaroid';
-      const outW = square ? ch : pw;
+      const outW = square ? Math.round(ch*polaRatio()) : pw;
       if(pvOff.width !== outW || pvOff.height !== ch){ pvOff.width = outW; pvOff.height = ch; }
       const c = pvOff.getContext('2d', {willReadFrequently:true});
       c.setTransform(1,0,0,1,0,0);
       if(facing === 'user'){ c.translate(pvOff.width,0); c.scale(-1,1); }
-      if(square){ drawSquare(c, w, h, ch); }
+      if(square){ drawPola(c, w, h, pvOff.width, ch); }
       else if(isRetro || isLondon){ drawPortrait(c, w, h, pvOff.width, ch); }
       else if(isFilm){ const sw = Math.round(h*0.8); c.drawImage(video, (w-sw)/2, 0, sw, h, 0, 0, cw, ch); }
       else { c.drawImage(video, 0, 0, cw, ch); }
@@ -583,14 +596,42 @@
 
   function wait(ms){ return new Promise(r=>setTimeout(r, ms)); }
 
+  const timerSelect = document.getElementById('timerSelect');
+
   async function runCountdown(){
-    for(const n of [3,2,1]){
+    for(let n = +timerSelect.value; n > 0; n--){
       countdownEl.textContent = n;
       countdownEl.classList.add('show');
-      await wait(700);
+      await wait(850);
       countdownEl.classList.remove('show');
       await wait(150);
     }
+  }
+
+  function startLabel(){
+    const manual = timerSelect.value === '0';
+    startBtn.textContent = appMode === 'polaroid' ? 'JEPRET · 1 FOTO' : manual ? 'JEPRET · SATU-SATU' : 'MULAI · 4 FOTO';
+  }
+
+  timerSelect.addEventListener('change', ()=>{
+    startLabel();
+    hint.textContent = timerSelect.value === '0'
+      ? 'Tanpa timer: foto langsung diambil saat tombol diklik.'
+      : 'Hitungan mundur ' + timerSelect.value + ' detik sebelum tiap foto.';
+  });
+
+  // tanpa timer: satu klik mengisi satu bingkai
+  function takeNext(){
+    if(busy) return;
+    let i = [0,1,2,3].find(n => !shots[n]);
+    if(i === undefined){ clearStrip(); i = 0; }
+    shots[i] = capture();
+    placeShot(i, shots[i]);
+    updateCounterAndDownload();
+    const filled = shots.filter(Boolean).length;
+    hint.textContent = filled === 4
+      ? 'Selesai! Klik "UNDUH STRIP". Klik "JEPRET" lagi untuk mulai strip baru.'
+      : 'Foto ' + filled + ' dari 4. Klik "JEPRET" untuk foto berikutnya.';
   }
 
   function applyHalftone(sourceCanvas){
@@ -812,9 +853,6 @@
 
   // ---------- Filter ala digicam (khusus polaroid) ----------
   const digiSelect = document.getElementById('digiSelect');
-  const dateBtn = document.getElementById('dateBtn');
-  let dateStamp = true;
-  dateBtn.addEventListener('click', ()=>{ dateStamp = dateBtn.classList.toggle('on'); });
   digiSelect.addEventListener('change', ()=>{ if(appMode === 'polaroid') filterMode = digiSelect.value; });
 
   const DIGI = {
@@ -832,7 +870,13 @@
     gold:       { sat:1.12, con:1.04, bri:8,  gain:[1.13,1.04,0.82], lift:12, noise:9,  flash:0.05, vig:0.20, bloom:0.15 },
     lomo:       { sat:1.40, con:1.35, bri:2,  gain:[1.05,1.00,0.96], lift:0,  noise:12, flash:0.12, vig:1.00, bloom:0 },
     pink80:     { sat:0.95, con:0.98, bri:12, gain:[1.12,0.95,1.02], lift:22, noise:14, flash:0.08, vig:0.18, bloom:0.30, soft:0.25 },
-    matcha:     { sat:0.72, con:0.92, bri:14, gain:[0.96,1.07,0.90], lift:26, noise:10, flash:0.06, vig:0.12, bloom:0.35, soft:0.2 }
+    matcha:     { sat:0.72, con:0.92, bri:14, gain:[0.96,1.07,0.90], lift:26, noise:10, flash:0.06, vig:0.12, bloom:0.35, soft:0.2 },
+    vhs:       { sat:0.80, con:0.94, bri:6,  gain:[1.00,0.99,1.08], lift:24, noise:18, flash:0,    vig:0.20, bloom:0.15, soft:0.7, shift:0.012, lines:true },
+    mono:      { sat:0,    con:1.20, bri:8,  gain:[1.00,1.00,1.00], lift:8,  noise:18, flash:0.25, vig:0.35, bloom:0.20 },
+    neon:      { sat:1.45, con:1.15, bri:4,  gain:[1.14,0.92,1.20], lift:10, noise:12, flash:0.15, vig:0.30, bloom:0.40, shift:0.008 },
+    overflash: { sat:0.95, con:1.20, bri:38, gain:[1.02,1.01,1.03], lift:8,  noise:14, flash:0.55, vig:0.35, bloom:0.40 },
+    cross:     { sat:1.25, con:1.22, bri:4,  gain:[1.06,1.10,0.82], lift:20, noise:10, flash:0.08, vig:0.30, bloom:0.10 },
+    fisheye:   { sat:1.15, con:1.14, bri:8,  gain:[1.02,1.00,1.02], lift:6,  noise:12, flash:0.20, vig:0.70, bloom:0.15, fish:0.45 }
   };
 
   function applyDigi(canvas, mode){
@@ -842,6 +886,30 @@
     ctx.setTransform(1,0,0,1,0,0);
     const img = ctx.getImageData(0,0,w,h);
     const d = img.data;
+    if(o.fish){                            // lensa cembung: tengah membesar
+      const src = new Uint8ClampedArray(d);
+      const hw = w/2, hh = h/2, R = Math.hypot(hw, hh);
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const q = Math.hypot(x-hw, y-hh) / R;
+          const f = 1 - o.fish*(1 - q*q);
+          const j = (Math.round(hh + (y-hh)*f)*w + Math.round(hw + (x-hw)*f))*4;
+          const i = (y*w + x)*4;
+          d[i] = src[j]; d[i+1] = src[j+1]; d[i+2] = src[j+2];
+        }
+      }
+    }
+    if(o.shift){                           // warna merah & biru bergeser
+      const src = new Uint8ClampedArray(d);
+      const off = Math.max(1, Math.round(w*o.shift));
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const i = (y*w + x)*4;
+          d[i]   = src[(y*w + Math.max(0, x-off))*4];
+          d[i+2] = src[(y*w + Math.min(w-1, x+off))*4+2];
+        }
+      }
+    }
     for(let y=0; y<h; y++){
       for(let x=0; x<w; x++){
         const i = (y*w + x)*4;
@@ -869,6 +937,17 @@
       ctx.restore();
     }
 
+    if(o.lines){                           // garis pindai & pita gangguan pita kaset
+      ctx.save();
+      const step = Math.max(3, Math.round(h/160));
+      ctx.fillStyle = 'rgba(0,0,0,.16)';
+      for(let y=0; y<h; y+=step) ctx.fillRect(0, y, w, 1);
+      ctx.fillStyle = 'rgba(255,255,255,.14)';
+      ctx.fillRect(0, h*0.91, w, h*0.018);
+      ctx.fillRect(w*0.1, h*0.935, w*0.65, h*0.006);
+      ctx.restore();
+    }
+
     if(o.leak){                            // bocoran cahaya oranye di tepi
       const g = ctx.createRadialGradient(0, h*0.35, 0, 0, h*0.35, w*0.7);
       g.addColorStop(0,'rgba(255,110,30,.85)');
@@ -892,24 +971,39 @@
       ctx.restore();
     }
 
-    if(dateStamp){                         // cap tanggal oranye khas kamera lama
-      const t = new Date(), two = v => String(v).padStart(2,'0');
-      const text = "'" + two(t.getFullYear()%100) + ' ' + two(t.getMonth()+1) + ' ' + two(t.getDate());
-      ctx.save();
-      ctx.font = 'bold ' + Math.round(w*0.055) + 'px "Courier New", monospace';
-      ctx.textAlign = 'right';
-      ctx.shadowColor = 'rgba(255,90,0,.8)';
-      ctx.shadowBlur = w*0.012;
-      ctx.fillStyle = '#ff9a2e';
-      ctx.fillText(text, w*0.95, h*0.94);
-      ctx.restore();
-    }
     return canvas;
   }
 
-  function drawSquare(ctx, w, h, size){
-    const side = Math.min(w, h);
-    ctx.drawImage(video, (w-side)/2, (h-side)/2, side, side, 0, 0, size, size);
+  // ukuran dalam milimeter: kertas (w,h), foto (pw,ph), tepi atas
+  const SIZES = {
+    mini:   { w:54,  h:86,  pw:46, ph:62, top:7 },
+    square: { w:72,  h:86,  pw:62, ph:62, top:7 },
+    wide:   { w:108, h:86,  pw:99, ph:62, top:7 },
+    klasik: { w:88,  h:107, pw:79, ph:79, top:6 }
+  };
+  const sizeSelect = document.getElementById('sizeSelect');
+  const polaRatio = () => SIZES[sizeSelect.value].pw / SIZES[sizeSelect.value].ph;
+
+  function applySize(){
+    const z = SIZES[sizeSelect.value];
+    const k = Math.min(3.8, 280 / z.w);          // px per mm di layar
+    const card = document.querySelector('.polaroid');
+    card.style.width = (z.w*k) + 'px';
+    card.style.padding = (z.top*k) + 'px ' + ((z.w-z.pw)/2*k) + 'px ' + ((z.h-z.ph-z.top)*k) + 'px';
+    document.documentElement.style.setProperty('--pola', z.pw + '/' + z.ph);
+  }
+  sizeSelect.addEventListener('change', ()=>{
+    applySize();
+    clearPolaroid();                              // bentuk foto berubah, ambil ulang
+    hint.textContent = 'Ukuran diganti. Klik "JEPRET" untuk ambil foto.';
+  });
+  applySize();
+
+  // potong tengah sesuai bentuk polaroid
+  function drawPola(ctx, w, h, dw, dh){
+    const r = polaRatio();
+    const sw = Math.min(w, h*r), sh = sw/r;
+    ctx.drawImage(video, (w-sw)/2, (h-sh)/2, sw, sh, 0, 0, dw, dh);
   }
 
   function applyRetro(canvas, mode){
@@ -984,15 +1078,15 @@
     const isRetro = RETRO.includes(filterMode);
     const rw = Math.round(Math.min(w, h*0.75)), rh = Math.round(rw/0.75);
     const square = appMode === 'polaroid';
-    const side = Math.min(w, h);
+    const side = Math.round(Math.min(w, h*polaRatio()));
     const cw = square ? side : (isRetro || isLondon) ? rw : isFilm ? Math.round(h*0.8) : w;
-    const ch = square ? side : (isRetro || isLondon) ? rh : h;
+    const ch = square ? Math.round(side/polaRatio()) : (isRetro || isLondon) ? rh : h;
     c.width = cw; c.height = ch;
     const ctx = c.getContext('2d');
     // kamera depan di-mirror seperti preview; kamera belakang tidak
     if(facing === 'user'){ ctx.translate(cw,0); ctx.scale(-1,1); }
     if(filterMode === 'bw' || filterMode === 'koran'){ ctx.filter = 'grayscale(1) contrast(1.15)'; }
-    if(square){ drawSquare(ctx, w, h, side); }
+    if(square){ drawPola(ctx, w, h, cw, ch); }
     else if(isRetro || isLondon){ drawPortrait(ctx, w, h, cw, ch); }
     else if(isFilm){ ctx.drawImage(video, (w-cw)/2, 0, cw, h, 0, 0, cw, h); }
     else { ctx.drawImage(video, 0, 0, w, h); }
@@ -1038,6 +1132,7 @@
     if(busy) return;
     busy = true;
     filterSelect.disabled = true;
+    timerSelect.disabled = true;
     flipBtn.disabled = true;
     document.querySelectorAll('#tabs button').forEach(b=>b.disabled = true);
     startBtn.disabled = true;
@@ -1062,6 +1157,7 @@
     resetBtn.disabled = false;
     busy = false;
     filterSelect.disabled = false;
+    timerSelect.disabled = false;
     flipBtn.disabled = false;
     document.querySelectorAll('#tabs button').forEach(b=>b.disabled = false);
   }
@@ -1070,6 +1166,7 @@
     if(busy) return;
     busy = true;
     filterSelect.disabled = true;
+    timerSelect.disabled = true;
     flipBtn.disabled = true;
     document.querySelectorAll('#tabs button').forEach(b=>b.disabled = true);
     startBtn.disabled = true;
@@ -1092,6 +1189,7 @@
     resetBtn.disabled = false;
     busy = false;
     filterSelect.disabled = false;
+    timerSelect.disabled = false;
     flipBtn.disabled = false;
     document.querySelectorAll('#tabs button').forEach(b=>b.disabled = false);
   }
@@ -1106,14 +1204,13 @@
 
   // ---------- Polaroid ----------
   const polaImg = document.getElementById('polaImg');
-  const polaCaption = document.getElementById('polaCaption');
   const polaDownload = document.getElementById('polaDownload');
   const tabBtns = document.querySelectorAll('#tabs button');
   let polaShot = null;
 
   function setBusy(v){
     busy = v;
-    [startBtn, resetBtn, flipBtn, filterSelect, digiSelect, dateBtn, ...tabBtns].forEach(el=>el.disabled = v);
+    [startBtn, resetBtn, flipBtn, filterSelect, digiSelect, sizeSelect, timerSelect, ...tabBtns].forEach(el=>el.disabled = v);
     polaDownload.disabled = v || !polaShot;
   }
 
@@ -1126,14 +1223,13 @@
     polaImg.src = polaShot;
     polaImg.style.display = 'block';
     setBusy(false);
-    hint.textContent = 'Jadi! Tulis caption di bawah foto, lalu unduh. Klik "JEPRET" lagi untuk mengganti.';
+    hint.textContent = 'Jadi! Klik "UNDUH POLAROID" untuk menyimpan, atau "JEPRET" lagi untuk mengganti.';
   }
 
   function clearPolaroid(){
     polaShot = null;
     polaImg.removeAttribute('src');
     polaImg.style.display = 'none';
-    polaCaption.value = '';
     polaDownload.disabled = true;
   }
 
@@ -1146,16 +1242,13 @@
     if(!polaShot) return;
     const im = new Image();
     await new Promise(res=>{ im.onload = res; im.src = polaShot; });
+    const z = SIZES[sizeSelect.value], k = 300/25.4;   // 300 dpi, ukuran cetak asli
     const cv = document.createElement('canvas');
-    cv.width = 900; cv.height = 1090;
+    cv.width = Math.round(z.w*k); cv.height = Math.round(z.h*k);
     const c = cv.getContext('2d');
     c.fillStyle = '#fdfcf8';
     c.fillRect(0,0,cv.width,cv.height);
-    c.drawImage(im, 45, 45, 810, 810);
-    c.fillStyle = '#222';
-    c.textAlign = 'center';
-    c.font = '52px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive';
-    c.fillText(polaCaption.value, 450, 985, 810);
+    c.drawImage(im, (z.w-z.pw)/2*k, z.top*k, z.pw*k, z.ph*k);
     const a = document.createElement('a');
     a.download = randomName('polaroid');
     a.href = cv.toDataURL('image/jpeg', 0.95);
@@ -1182,7 +1275,7 @@
         filterSelect.dispatchEvent(new Event('change'));
         restoring = false;
       }
-      startBtn.textContent = pola ? 'JEPRET · 1 FOTO' : 'MULAI · 4 FOTO';
+      startLabel();
       hint.textContent = pola ? 'Klik "JEPRET" untuk ambil 1 foto polaroid.' : 'Klik "MULAI" untuk ambil 4 foto berurutan.';
     });
   });
@@ -1272,7 +1365,7 @@
   }
 
   flipBtn.addEventListener('click', flipCamera);
-  startBtn.addEventListener('click', ()=> appMode === 'polaroid' ? takePolaroid() : startSequence());
+  startBtn.addEventListener('click', ()=> appMode === 'polaroid' ? takePolaroid() : timerSelect.value === '0' ? takeNext() : startSequence());
   resetBtn.addEventListener('click', resetAll);
   downloadBtn.addEventListener('click', buildStripAndDownload);
 
